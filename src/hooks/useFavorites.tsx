@@ -49,6 +49,7 @@ function useFavoritesEngine({
   const didMutateRef = useRef(false);
   const saveQueueRef = useRef(Promise.resolve());
   const hasWarnedWriteFailureRef = useRef(false);
+  const hasWarnedLoadFailureRef = useRef(false);
   const isMountedRef = useRef(true);
 
   const warnWriteFailureOnce = useCallback((action: string, error: unknown) => {
@@ -69,11 +70,23 @@ function useFavoritesEngine({
 
     (async () => {
       try {
-        const persisted = await store.load();
-        if (cancelled || !isMountedRef.current) return;
+        try {
+          const persisted = await store.load();
+          if (cancelled || !isMountedRef.current) return;
 
-        if (!didMutateRef.current && persisted) {
-          setFavorites(persisted);
+          if (!didMutateRef.current && persisted) {
+            setFavorites(persisted);
+          }
+        } catch (err) {
+          if (
+            __DEV__ &&
+            !cancelled &&
+            isMountedRef.current &&
+            !hasWarnedLoadFailureRef.current
+          ) {
+            hasWarnedLoadFailureRef.current = true;
+            console.warn("[favorites] Failed to load persisted state.", err);
+          }
         }
       } finally {
         if (!cancelled && isMountedRef.current) {

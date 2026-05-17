@@ -10,6 +10,16 @@ const noopStore = {
   clear: jest.fn().mockResolvedValue(undefined),
 };
 
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
+
 function FavoritesProbe({
   sink,
 }: {
@@ -121,6 +131,81 @@ describe("FavoritesProvider", () => {
     expect(refDetail.current!.favorites.ids).toEqual([101]);
     expect(refList.current!.isHydrated).toBe(true);
     expect(refDetail.current!.isHydrated).toBe(true);
+  });
+
+  it("does not clobber a user toggle that happens before hydration completes", async () => {
+    const load = deferred<UseFavoritesResult["favorites"] | null>();
+
+    const store = {
+      load: jest.fn().mockReturnValue(load.promise),
+      save: jest.fn().mockResolvedValue(undefined),
+      clear: jest.fn().mockResolvedValue(undefined),
+    };
+
+    const ref = { current: null as UseFavoritesResult | null };
+
+    await act(async () => {
+      TestRenderer.create(
+        <FavoritesProvider store={store}>
+          <FavoritesProbe sink={ref} />
+        </FavoritesProvider>
+      );
+    });
+
+    act(() => {
+      ref.current!.toggleFavorite(777);
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      load.resolve({
+        ids: [101],
+        updatedAt: "2026-05-15T12:00:00.000Z",
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(ref.current!.favorites.ids).toEqual([777]);
+    expect(store.save).toHaveBeenCalledTimes(1);
+    expect(store.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ids: [777] })
+    );
+    expect(ref.current!.isHydrated).toBe(true);
+  });
+
+  it("sets isHydrated even when store.load fails", async () => {
+    const store = {
+      load: jest.fn().mockRejectedValue(new Error("boom")),
+      save: jest.fn().mockResolvedValue(undefined),
+      clear: jest.fn().mockResolvedValue(undefined),
+    };
+
+    const ref = { current: null as UseFavoritesResult | null };
+
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await act(async () => {
+        TestRenderer.create(
+          <FavoritesProvider store={store}>
+            <FavoritesProbe sink={ref} />
+          </FavoritesProvider>
+        );
+      });
+
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(ref.current!.isHydrated).toBe(true);
+      expect(ref.current!.favorites.ids).toEqual([]);
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 
   it("errors if useFavorites is used outside FavoritesProvider", async () => {
