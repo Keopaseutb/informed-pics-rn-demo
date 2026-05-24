@@ -27,6 +27,14 @@ The repository layer owns data loading, validation, caching, and time ordering. 
 
 The markets list screen reads a single snapshot from `getMarketListData()` (markets, categories, grouped rows). **Filtering and flat list layout** are handled by the pure helper `buildMarketListViewModel(...)` in `src/services/marketListViewModel.ts`. **Which full-screen state to show** (`loading`, `error`, `empty`, `noResults`, `ready`) is decided by `deriveMarketListState(...)` from counts and a blocking-validation flag; the screen owns what counts as a blocking data error.
 
+### MarketClient boundary (Week 2)
+
+Market reads are now routed through a typed client boundary:
+
+- The repository normalizes from the active `MarketClient` (default: bundled static JSON adapter).
+- The repository API is still synchronous in Week 2, so injected clients must provide a sync bridge via `getSnapshotSync()` until the repo gains an async load path.
+- See `docs/markets-repository-gotchas.md` for the transitional contract and testing discipline around module-level client injection.
+
 ## Markets list (Week 1)
 
 **Search**
@@ -52,9 +60,24 @@ The markets list screen reads a single snapshot from `getMarketListData()` (mark
 
 Partial validation issues are surfaced in **Debug parity**; they do not alone force the list into `error` if some markets are still valid.
 
-**Pull-to-refresh**
+**Pull-to-refresh (Week 2 freshness semantics)**
 
-- Preserves the current search text and selected category; only the refresh indicator is simulated.
+Week 2 adds a **static-data freshness trust layer** over the bundled snapshot: persisted “last refresh” time and in-session copy that the dataset has not been explicitly re-confirmed yet. It does **not** implement a broader async path (for example, network load failure while still showing a last-good snapshot behind an error banner—that remains future work).
+
+- Preserves the current search text, selected category, and **favorites** (favorites live in app-level state, separate from this screen’s list snapshot).
+- Simulates latency for demo purposes, then persists a canonical `toISOString()` timestamp as the “last updated” time.
+- The header shows **Cached data** until the user completes a refresh in the current session (copy about the bundled payload, not a separate network cache tier).
+- A persisted “Last updated …” label is shown across app restarts. The label updates only on rerenders (no timer tick in Week 2).
+
+## Favorites (Week 2)
+
+Favorites are a simple watchlist of market `propid`s with optimistic UI and async persistence:
+
+- **List + detail consistency**: favorites are owned by a single `FavoritesProvider` mounted above navigation.
+- **UI**: one-tap star toggle on market cards and on the detail header.
+- **Persistence**: AsyncStorage-backed store; optimistic updates are written async and serialized.
+- **Hydration**: non-blocking on app start; if a user toggles before hydration completes, the user action wins over late storage.
+- Notes and constraints: `docs/favorites-gotchas.md`.
 
 ## Runtime support model
 
@@ -121,7 +144,9 @@ That path is currently considered experimental compared with the primary Expo Go
 | DebugParity platform checks | Runtime environment diagnosis | Compatibility |
 | FlatList hygiene (memo, useCallback, getItemLayout, windowSize) | Perf and scalability | Performance |
 | Platform.select shadows | iOS vs Android styling | Cross-platform parity |
+| Favorites persistence + provider | Cross-screen consistency and state durability | Product / architecture |
 | Order validation (disable CTA + inline error) | Product/UX maturity | User experience |
+| Markets freshness banner + last-updated | Trust and clarity for the **bundled static** dataset (session + persisted last refresh), not network snapshot fallback | Trust / product |
 | odds.test.ts | Baseline correctness | Quality |
 | Validate-once guards | Efficient data loading | Architecture |
 | fontScale-aware getItemLayout | Accessible Large Text behavior | Accessibility |
@@ -145,6 +170,13 @@ That path is currently considered experimental compared with the primary Expo Go
 - No matches: “No markets found” appears **below** search and chips; change query or chip to recover
 - Pull-to-refresh runs without clearing search or selected category
 
+**Week 2 additions**
+
+- Favorite toggles show consistently on list and detail
+- Favorites persist across restart (AsyncStorage) and do not clobber a user toggle that happens before hydration completes
+- Pull-to-refresh updates freshness (timestamp + banner) **without** clearing search, selected category, or favorites
+- Markets header shows **Cached data** until refresh; refresh persists a “Last updated …” label across restarts (static bundle semantics above—not a failed-network + retained-snapshot flow)
+
 **Existing flows**
 
 - Market detail opens from the list
@@ -153,6 +185,11 @@ That path is currently considered experimental compared with the primary Expo Go
 - Debug parity screen loads (validation + platform checks)
 
 Automated checks: `npm run typecheck` and `npm test` (includes `marketListViewModel` search/state coverage).
+
+Week 2 checks added:
+- `favoritesStore`, `useFavorites` (provider/hydration edge cases and rerender discipline)
+- `marketRepository` client boundary and swap/reset contract
+- freshness store + label formatting (`marketDataFreshnessStore`, `marketsFreshness`, strict ISO helper)
 
 ## Screenshots
 
