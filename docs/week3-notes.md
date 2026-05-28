@@ -47,6 +47,22 @@ npm test
 
 **Gate before Commit 3:** typecheck and test must stay green.
 
+## Commit 3 validation
+
+Recorded after `marketRepository.invariants.test.ts` and `docs/debug-gotchas.md`. Last verified: **2026-05-28**.
+
+```bash
+npm run typecheck
+npm test
+```
+
+- `npm run typecheck` — **pass** (2026-05-28).
+- `npm test` — **pass**; 12 suites, 94 tests, 0 snapshots (2026-05-28).
+
+**Repository guarantees (Commit 3):** list data categories match grouped markets; validation `total` matches client snapshot row count; normalized markets satisfy `isMarket`; duplicate `propid` in normalized data is invalid (test-local `duplicate_propid` check until Commit 5 `debugInvariants`).
+
+**Gate before Commit 4:** typecheck and test must stay green.
+
 ## E2E scope (Week 3)
 
 - Simple E2E path in plan is **manual** verification only.
@@ -62,7 +78,7 @@ npm test
 |--------|--------|-------|
 | 1 — baseline + typecheck gate | Done | This file; no runtime changes |
 | 2 — selector contracts | Done | `selectors.test.ts` — 6 contract tests |
-| 3 — repository invariants | Pending | |
+| 3 — repository invariants | Done | `marketRepository.invariants.test.ts` — 10 tests; `docs/debug-gotchas.md` |
 | 4 — OrderTicketSheet test | Pending | |
 | 5 — debugInvariants module | Pending | |
 | 6 — DebugParity extensions | Pending | |
