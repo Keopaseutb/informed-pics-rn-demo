@@ -63,6 +63,22 @@ npm test
 
 **Gate before Commit 4:** typecheck and test must stay green.
 
+## Commit 4 validation
+
+Recorded after `OrderTicketSheet.test.tsx`. Last verified: **2026-05-28**.
+
+```bash
+npm run typecheck
+npm test
+```
+
+- `npm run typecheck` — **pass** (2026-05-28).
+- `npm test` — **pass**; 13 suites, 96 tests, 0 snapshots (2026-05-28).
+
+**Component guarantee (Commit 4):** OrderTicketSheet shows stake validation for empty input and enables submit when stake is valid (wiring-level test; order math remains in `order.test.ts`).
+
+**Gate before Commit 5:** typecheck and test must stay green.
+
 ## E2E scope (Week 3)
 
 - Simple E2E path in plan is **manual** verification only.
@@ -79,7 +95,7 @@ npm test
 | 1 — baseline + typecheck gate | Done | This file; no runtime changes |
 | 2 — selector contracts | Done | `selectors.test.ts` — 6 contract tests |
 | 3 — repository invariants | Done | `marketRepository.invariants.test.ts` — 10 tests; `docs/debug-gotchas.md` |
-| 4 — OrderTicketSheet test | Pending | |
+| 4 — OrderTicketSheet test | Done | `OrderTicketSheet.test.tsx` — 2 stake validation tests |
 | 5 — debugInvariants module | Pending | |
 | 6 — DebugParity extensions | Pending | |
 | 7 — README + debug-gotchas | Pending | |
