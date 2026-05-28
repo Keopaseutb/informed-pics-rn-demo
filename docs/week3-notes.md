@@ -1,0 +1,54 @@
+# Week 3 — Reliability, Testing, Debug
+
+Notes for the Week 3 branch (`week3-Reliability-test-explainability`). Canonical before/after narrative for Week 4 packaging.
+
+## Starting baseline
+
+Recorded at Week 3 kickoff (Commit 1). Last verified: **2026-05-28**.
+
+### Validation commands
+
+```bash
+npm run typecheck
+npm test
+```
+
+### Results
+
+- `npm run typecheck` — **pass** (2026-05-28).
+- `npm test` — **pass**; 10 suites, 78 tests, 0 snapshots (2026-05-28).
+
+### Environment
+
+- Node: v22.17.0
+- npm: 11.4.2
+- Platform: macOS (Darwin)
+
+### Branch context
+
+- Week 3 branch starts from: `main` at `fbcc68f` (Week 2 merge: favorites, MarketClient, static freshness).
+- Week 2 merged features: favorites provider, MarketClient boundary, static freshness banner.
+
+**Gate before Commit 2:** typecheck and test must stay green. If either fails, fix or document blockers here before starting Commit 2.
+
+## E2E scope (Week 3)
+
+- Simple E2E path in plan is **manual** verification only.
+- Automated E2E (Detox, Maestro, etc.) is **not** in Week 3 scope.
+
+## Talk track (reuse for interviews / LinkedIn)
+
+> I tested deterministic selector/repository contracts, added one wiring-level component test, and made bundled data health observable through DebugParity.
+
+## Commit log
+
+| Commit | Status | Notes |
+|--------|--------|-------|
+| 1 — baseline + typecheck gate | Done | This file; no runtime changes |
+| 2 — selector contracts | Pending | |
+| 3 — repository invariants | Pending | |
+| 4 — OrderTicketSheet test | Pending | |
+| 5 — debugInvariants module | Pending | |
+| 6 — DebugParity extensions | Pending | |
+| 7 — README + debug-gotchas | Pending | |
+| 8 — optional Week 4 pull-forward | Optional | |
