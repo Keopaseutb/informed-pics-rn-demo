@@ -1,6 +1,6 @@
 # Week 3 — Reliability, Testing, Debug
 
-Notes for the Week 3 branch (`week3-Reliability-test-explainability`). Canonical before/after narrative for Week 4 packaging.
+Notes for the Week 3 branch (`week3-Reliability-Testing-Debug`). Canonical before/after narrative for Week 4 packaging.
 
 ## Starting baseline
 
@@ -31,6 +31,22 @@ npm test
 
 **Gate before Commit 2:** typecheck and test must stay green. If either fails, fix or document blockers here before starting Commit 2.
 
+## Commit 2 validation
+
+Recorded after `selectors.test.ts` (selector contract tests). Last verified: **2026-05-28**.
+
+```bash
+npm run typecheck
+npm test
+```
+
+- `npm run typecheck` — **pass** (2026-05-28).
+- `npm test` — **pass**; 11 suites, 84 tests, 0 snapshots (2026-05-28).
+
+**Selector guarantees (Commit 2):** market selectors guarantee normalized yes/no probabilities and stable partitioning of time series by side (repository order preserved; no re-sort).
+
+**Gate before Commit 3:** typecheck and test must stay green.
+
 ## E2E scope (Week 3)
 
 - Simple E2E path in plan is **manual** verification only.
@@ -45,7 +61,7 @@ npm test
 | Commit | Status | Notes |
 |--------|--------|-------|
 | 1 — baseline + typecheck gate | Done | This file; no runtime changes |
-| 2 — selector contracts | Pending | |
+| 2 — selector contracts | Done | `selectors.test.ts` — 6 contract tests |
 | 3 — repository invariants | Pending | |
 | 4 — OrderTicketSheet test | Pending | |
 | 5 — debugInvariants module | Pending | |
