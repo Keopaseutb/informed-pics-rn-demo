@@ -95,6 +95,22 @@ npm test
 
 **Gate before Commit 6:** typecheck and test must stay green.
 
+## Commit 6 validation
+
+Recorded after DebugParity extensions and `DebugParityScreen.test.tsx`. Last verified: **2026-05-28**.
+
+```bash
+npm run typecheck
+npm test
+```
+
+- `npm run typecheck` — **pass** (2026-05-28).
+- `npm test` — **pass**; 16 suites, 107 tests, 0 snapshots (2026-05-28).
+
+**DebugParity guarantees (Commit 6):** invariant summary rows from `runMarketDebugInvariants`; read-only favorites count, persisted freshness ISO, and bundled market client label; screen test mocks invariants/freshness/repos (no real AsyncStorage or client swap).
+
+**Gate before Commit 7:** typecheck and test must stay green.
+
 ## E2E scope (Week 3)
 
 - Simple E2E path in plan is **manual** verification only.
@@ -113,6 +129,6 @@ npm test
 | 3 — repository invariants | Done | `marketRepository.invariants.test.ts` — 10 tests; `docs/debug-gotchas.md` |
 | 4 — OrderTicketSheet test | Done | `OrderTicketSheet.test.tsx` — 2 stake validation tests |
 | 5 — debugInvariants module | Done | `debugInvariants.ts` + 9 tests; DebugParity orphan counts |
-| 6 — DebugParity extensions | Pending | |
+| 6 — DebugParity extensions | Done | invariant rows, observability section, `DebugParityScreen.test.tsx` |
 | 7 — README + debug-gotchas | Pending | |
 | 8 — optional Week 4 pull-forward | Optional | |

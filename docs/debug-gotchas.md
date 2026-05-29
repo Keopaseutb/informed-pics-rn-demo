@@ -64,3 +64,12 @@ Week 3 treats **bundled static market data** as observable and testable. This do
 - Commit 5 moves reusable checks into `debugInvariants.ts` — do not maintain two production implementations of the same logic.
 - When promoting: run invariants from DebugParity / debug entry points only — not on every screen render. Prefer `__DEV__` or an explicit debug flag so list-membership checks do not run as hot-path O(n) work in production.
 - Branch-complete coverage for each invariant id can live in `debugInvariants.test.ts` in Commit 5; avoid over-building every branch in Commit 3 repository tests.
+
+## DebugParity screen and tests (Commit 6+)
+
+- **Invariant rows:** DebugParity renders `debugReport.checks` via `DebugInvariantSummary` — stable `id` plus `pass` / `fail` only. Do not duplicate orphan/probability logic inline in the screen.
+- **Read-only:** favorites count and persisted last-refresh ISO are snapshots only (no toggles, no client swap, no writes on this screen).
+- **`DebugParityScreen.test.tsx`:** mock `runMarketDebugInvariants`, `getMarketDataFreshnessStore().loadLastUpdatedAt`, and repository/time-series getters. Wrap with `FavoritesProvider` + in-memory store fake (`store={noopStore}` — assert `store.load` was called so the suite never falls back to real AsyncStorage). **Do not** use real `MarketClient`, `setMarketRepositoryClient`, or `AsyncStorage` in this suite.
+- Assert invariant rows via `accessibilityLabel` (`debug-invariant-{id}`, `debug-invariant-{id}-status`), not generic text like `"fail"`. `DebugInvariantSummary.test.tsx` covers pass/fail rendering and asserts `summary` prose is not shown.
+- **Renaming `MarketInvariantId`:** update `debugInvariants.ts`, `DebugInvariantSummary` accessibility labels, both DebugParity tests, and this doc together — IDs are the stable UI contract.
+- **Read-only boundary:** do not add “clear favorites”, “force refresh”, client swap, or other mutation controls on DebugParity; observability snapshots only.
