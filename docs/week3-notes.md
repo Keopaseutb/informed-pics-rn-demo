@@ -111,6 +111,37 @@ npm test
 
 **Gate before Commit 7:** typecheck and test must stay green.
 
+## Commit 7 validation
+
+Recorded after README Week 3 section and `debug-gotchas.md` completion. Last verified: **2026-05-28**.
+
+```bash
+npm run typecheck
+npm test
+```
+
+- `npm run typecheck` — **pass** (2026-05-28).
+- `npm test` — **pass**; 16 suites, 107 tests, 0 snapshots (2026-05-28).
+
+**Docs (Commit 7):** README explains what each Week 3 test file proves, links here and to `debug-gotchas.md`, and adds a Debug Parity manual “if wrong, check X” table. `debug-gotchas.md` adds invariant refactor checklist, diverge rule, and bad-test example.
+
+### README maintenance (Week 3 → Week 4)
+
+- **`docs/week3-notes.md` is canonical** for commit narrative, gates, and end state. The README Week 3 section is a reviewer-facing index, not a second source of truth.
+- **“What the automated tests prove” table:** informational only. When test files are renamed, split, or moved, update that README table in the same change (same discipline as renaming `MarketInvariantId` — see `debug-gotchas.md`).
+- **Architecture boundary stays reviewer-facing:** keep the “pure TS invariants (`debugInvariants.ts`) vs RN consumer (`DebugParityScreen`)” callout in README even if other detail moves into docs — it’s part of the proof framing.
+- **Week 4 packaging:** prefer shortening or linking the top-level README rather than expanding Week 3 prose inline; pull detail from this file instead.
+
+## Week 3 complete (commits 1–7)
+
+**End state:** deterministic selector and repository contracts under test; one wiring-level `OrderTicketSheet` stake test; bundled data health centralized in `runMarketDebugInvariants()` and observable on Debug Parity (invariant ids, read-only favorites/freshness/client snapshots). Markets list does not surface invariant failures to end users.
+
+**Mechanical gate:** `npm run typecheck` + `npm test` green; fixture-break tests use fake clients / inline broken data only.
+
+**Manual gate:** Debug Parity checklist in README; list → detail favorite sync (E2E manual).
+
+Commit 8 (screenshots / extra integration) is optional Week 4 pull-forward — not required for Week 3 complete.
+
 ## E2E scope (Week 3)
 
 - Simple E2E path in plan is **manual** verification only.
@@ -130,5 +161,5 @@ npm test
 | 4 — OrderTicketSheet test | Done | `OrderTicketSheet.test.tsx` — 2 stake validation tests |
 | 5 — debugInvariants module | Done | `debugInvariants.ts` + 9 tests; DebugParity orphan counts |
 | 6 — DebugParity extensions | Done | invariant rows, observability section, `DebugParityScreen.test.tsx` |
-| 7 — README + debug-gotchas | Pending | |
+| 7 — README + debug-gotchas | Done | README Week 3 section; debug-gotchas refactor checklist |
 | 8 — optional Week 4 pull-forward | Optional | |

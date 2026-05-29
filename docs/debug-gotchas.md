@@ -1,6 +1,8 @@
 # Debug and data invariants: gotchas for later development
 
-Week 3 treats **bundled static market data** as observable and testable. This doc captures policies that tests and (from Commit 5) `debugInvariants.ts` enforce.
+Week 3 treats **bundled static market data** as observable and testable. This doc captures policies that tests and `debugInvariants.ts` enforce.
+
+**Single source of truth:** stable invariant ids and check logic live in [`src/services/debugInvariants.ts`](../src/services/debugInvariants.ts) (`MarketInvariantId`, `runMarketDebugInvariants`). README and this file **link** here — do not duplicate full invariant tables in multiple places.
 
 ## Duplicate `propid` policy (locked for Week 3)
 
@@ -25,6 +27,7 @@ Week 3 treats **bundled static market data** as observable and testable. This do
 
 ## Test discipline
 
+- **Fixture-break** means breaking data **in tests only**: inject a fake `MarketClient`, build inline `MarketListData`, or construct synthetic markets in memory. **Never** mutate bundled `src/data/markets.json`, timeseries JSON, or other production snapshot files in place to simulate failures.
 - Any suite that calls `setMarketRepositoryClient` must call `resetMarketRepositoryClient()` in `afterEach` (module-level client state).
 - Prefer fake client rows over importing production JSON in invariant tests.
 - One fixture-break test per major invariant is enough; avoid combinatorial malformed datasets.
@@ -73,3 +76,31 @@ Week 3 treats **bundled static market data** as observable and testable. This do
 - Assert invariant rows via `accessibilityLabel` (`debug-invariant-{id}`, `debug-invariant-{id}-status`), not generic text like `"fail"`. `DebugInvariantSummary.test.tsx` covers pass/fail rendering and asserts `summary` prose is not shown.
 - **Renaming `MarketInvariantId`:** update `debugInvariants.ts`, `DebugInvariantSummary` accessibility labels, both DebugParity tests, and this doc together — IDs are the stable UI contract.
 - **Read-only boundary:** do not add “clear favorites”, “force refresh”, client swap, or other mutation controls on DebugParity; observability snapshots only.
+
+## DebugParity must not diverge from `debugInvariants`
+
+If `debugInvariants` and DebugParity ever diverge (e.g. someone re-adds inline orphan counts, probability checks, or set diffs in the screen), that is a **bug**. DebugParity must consume `runMarketDebugInvariants()` for invariant rows and report orphan counts — **one** production implementation.
+
+**Pure TS vs RN boundary:** `runMarketDebugInvariants()` is a pure TypeScript report builder; `DebugParityScreen` is the React Native consumer that renders that report (it should not re-implement invariant logic).
+
+## `seriesPropIds` is caller-built
+
+`seriesPropIds` must be built by the **caller** (DebugParity: distinct `propId` from `getAllTimeSeries()`) and passed into `runMarketDebugInvariants`. Do not import or call `timeSeriesRepository` inside `debugInvariants.ts` to recompute keys — that breaks purity and makes args decorative.
+
+## When adding a new invariant
+
+1. Add to `MarketInvariantId` in `debugInvariants.ts`.
+2. Implement the check in `runMarketDebugInvariants` (pure, args-only — no repository/globals).
+3. Add a unit test in `debugInvariants.test.ts` (fixture-break test if the failure mode matters).
+4. Ensure DebugParity renders the new **id** via `DebugInvariantSummary` — no inline duplicate logic in the screen.
+5. Update this doc with a one-line meaning (table or bullet), not a second implementation.
+
+## Bad DebugParity test example (do not do this)
+
+```typescript
+// BAD: hits real AsyncStorage / slow I/O, couples test to device state
+await AsyncStorage.setItem("@market-demo:favorites:v1", "...");
+render(<DebugParityScreen />);
+```
+
+Prefer mocked `runMarketDebugInvariants`, mocked `loadLastUpdatedAt`, repository/time-series fakes, and `FavoritesProvider` with an in-memory store. Assert `store.load` was called when injecting a fake store.
