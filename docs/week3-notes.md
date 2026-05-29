@@ -132,15 +132,32 @@ npm test
 - **Architecture boundary stays reviewer-facing:** keep the “pure TS invariants (`debugInvariants.ts`) vs RN consumer (`DebugParityScreen`)” callout in README even if other detail moves into docs — it’s part of the proof framing.
 - **Week 4 packaging:** prefer shortening or linking the top-level README rather than expanding Week 3 prose inline; pull detail from this file instead.
 
-## Week 3 complete (commits 1–7)
+## Commit 8 validation
 
-**End state:** deterministic selector and repository contracts under test; one wiring-level `OrderTicketSheet` stake test; bundled data health centralized in `runMarketDebugInvariants()` and observable on Debug Parity (invariant ids, read-only favorites/freshness/client snapshots). Markets list does not surface invariant failures to end users.
+Recorded after README Week 3 screenshot embeds. Last verified: **2026-05-29**.
+
+```bash
+npm run typecheck
+npm test
+```
+
+- `npm run typecheck` — **pass** (2026-05-29).
+- `npm test` — **pass**; 16 suites, 107 tests, 0 snapshots (2026-05-29).
+
+**Portfolio (Commit 8):** README embeds `week3-markets-debug-entry.png` and `week3-debug-parity-invariants.png` inline (side-by-side table) for GitHub reviewers.
+
+### Screenshot framing (README vs LinkedIn)
+
+- **Debug Parity shot:** Strong for repo proof — shows invariant ids, parity counts, favorites count, persisted last-refresh ISO, and `[dev]` bundled client label. For LinkedIn, prefer this image (or a crop) with a caption that it is a **static demo debug surface**, not live production data.
+- **Markets shot:** “Last updated 11d ago” and “Cached data” are correct for this app’s **bundled static** freshness model; fine in README. For LinkedIn hero imagery, prefer Debug Parity unless the post copy explicitly calls out static-data observability.
+
+## Week 3 complete (commits 1–8)
+
+**End state:** deterministic selector and repository contracts under test; one wiring-level `OrderTicketSheet` stake test; bundled data health centralized in `runMarketDebugInvariants()` and observable on Debug Parity (invariant ids, read-only favorites/freshness/client snapshots). Markets list does not surface invariant failures to end users. README includes embedded Week 3 screenshots.
 
 **Mechanical gate:** `npm run typecheck` + `npm test` green; fixture-break tests use fake clients / inline broken data only.
 
-**Manual gate:** Debug Parity checklist in README; list → detail favorite sync (E2E manual).
-
-Commit 8 (screenshots / extra integration) is optional Week 4 pull-forward — not required for Week 3 complete.
+**Manual gate:** Debug Parity checklist in README; list → detail favorite sync (E2E manual); portfolio screenshots embedded in README.
 
 ## E2E scope (Week 3)
 
@@ -162,4 +179,4 @@ Commit 8 (screenshots / extra integration) is optional Week 4 pull-forward — n
 | 5 — debugInvariants module | Done | `debugInvariants.ts` + 9 tests; DebugParity orphan counts |
 | 6 — DebugParity extensions | Done | invariant rows, observability section, `DebugParityScreen.test.tsx` |
 | 7 — README + debug-gotchas | Done | README Week 3 section; debug-gotchas refactor checklist |
-| 8 — optional Week 4 pull-forward | Optional | |
+| 8 — optional Week 4 pull-forward | Done | README embedded screenshots; `week3-*.png` in `docs/screenshots/` |

@@ -252,6 +252,16 @@ Automated checks: `npm run typecheck` and `npm test`.
 
 ## Screenshots
 
+### Week 3 — Debug Parity + observability
+
+Bundled static demo: freshness labels reflect persisted refresh time for the packaged sample data, not live production feeds.
+
+| User-facing entry point                                                                                                                          | Support/debug invariant surface                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/week3-markets-debug-entry.png" width="320" alt="Markets screen with Debug button and cached data freshness banner" /> | <img src="docs/screenshots/week3-debug-parity-invariants.png" width="320" alt="Debug Parity screen showing data parity checks, invariant pass statuses, favorites count, freshness, and static market client label" /> |
+
+Full-size: [markets entry](docs/screenshots/week3-markets-debug-entry.png) · [Debug Parity](docs/screenshots/week3-debug-parity-invariants.png)
+
 ### Week 1 — Markets search, filters, and no-results (manual verification)
 
 These PNGs show the current markets header search row, category chips, and list / empty states.
