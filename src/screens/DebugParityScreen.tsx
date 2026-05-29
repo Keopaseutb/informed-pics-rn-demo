@@ -11,11 +11,13 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColorScheme } from "react-native";
 import { colors, spacing, typography } from "../theme";
+import { runMarketDebugInvariants } from "../services/debugInvariants";
 import {
   getCategories,
   getMarkets,
   getValidationResults as getMarketValidation,
 } from "../services/marketRepository";
+import { staticJsonMarketClient } from "../services/staticJsonMarketClient";
 import {
   getAllTimeSeries,
   getTimeSeriesForProp,
@@ -53,13 +55,22 @@ export const DebugParityScreen = () => {
     });
   }, [markets]);
 
-  const orphanMarkets = parityRows.filter((row) => row.count === 0);
+  const debugReport = useMemo(() => {
+    const seriesPropIds = [...new Set(series.map((point) => point.propId))];
+    const snapshotRowCount =
+      staticJsonMarketClient.getSnapshotSync?.()?.length ??
+      marketValidation.total;
 
-  const orphanSeries = useMemo(() => {
-    const marketIds = new Set(markets.map((m) => m.propid));
-    const seriesIds = new Set(series.map((s) => s.propId));
-    return Array.from(seriesIds).filter((id) => !marketIds.has(id));
-  }, [markets, series]);
+    return runMarketDebugInvariants({
+      markets,
+      seriesPropIds,
+      snapshotRowCount,
+      marketValidationTotal: marketValidation.total,
+    });
+  }, [markets, series, marketValidation.total]);
+
+  const orphanMarkets = debugReport.orphanMarkets;
+  const orphanSeries = debugReport.orphanSeries;
 
   const platformRows = [
     { label: "Platform", value: `${Platform.OS} ${Platform.Version}` },
@@ -105,10 +116,10 @@ export const DebugParityScreen = () => {
           Categories: {getCategories().length}
         </Text>
         <Text style={styles.rowText}>
-          Orphan markets: {orphanMarkets.length}
+          Orphan markets: {orphanMarkets}
         </Text>
         <Text style={styles.rowText}>
-          Orphan series: {orphanSeries.length}
+          Orphan series: {orphanSeries}
         </Text>
       </View>
 

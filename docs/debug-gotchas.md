@@ -7,7 +7,7 @@ Week 3 treats **bundled static market data** as observable and testable. This do
 - After normalization, every row in `getMarkets()` must have a **unique** `propid`.
 - Duplicate `propid` values in normalized app data are **invalid** — favorites, detail routing, and persistence all assume stable unique keys.
 - Tolerating duplicates would require a separate identity model (out of scope for this demo).
-- `validateMarkets()` today only checks **shape** (`isMarket`); it does **not** dedupe or reject duplicate `propid` rows. Week 3 tests use `assertUniquePropIds` (see `marketRepository.invariants.test.ts`) to fail loudly when duplicates appear.
+- `validateMarkets()` today only checks **shape** (`isMarket`); it does **not** dedupe or reject duplicate `propid` rows. Week 3 tests use `runMarketDebugInvariants()` / `duplicate_propid` (see `marketRepository.invariants.test.ts` and `debugInvariants.test.ts`).
 - Commit 5 centralizes this as invariant id `duplicate_propid` in `runMarketDebugInvariants()`; DebugParity (Commit 6) renders that report.
 
 ## Validation total vs snapshot
@@ -42,6 +42,21 @@ Week 3 treats **bundled static market data** as observable and testable. This do
 | `list_data_unknown_grouped_market` | Grouped row references an `id` not present in `markets` |
 | `list_data_missing_grouped_market` | A market in `markets` never appears in grouped |
 | `list_data_count_mismatch` | Flat grouped row count ≠ `markets.length` (coarse; membership checks run first) |
+
+## Orphan market vs series (Commit 5+)
+
+| Invariant id | Meaning |
+| --- | --- |
+| `orphan_markets` | A normalized market exists (`markets[]`) but its `propid` is not present in caller-supplied `seriesPropIds` (market without series). |
+| `orphan_series` | A `seriesPropIds` entry has no matching normalized market `propid` (series without market). |
+
+`runMarketDebugInvariants()` in `debugInvariants.ts` is the single production implementation. DebugParity reads `orphanMarkets` / `orphanSeries` counts from the report.
+
+## Probability normalization
+
+- Uses the same path as `selectMarketHeader` / `normalizeYesNo`.
+- Only markets with finite yes/no decimal odds are evaluated; invalid one-sided rows are skipped.
+- Pass when `|yesProbNorm + noProbNorm - 1| < 0.01` (`PROBABILITY_NORMALIZATION_TOLERANCE`).
 
 ## Commit 3 vs Commit 5
 

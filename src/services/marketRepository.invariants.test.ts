@@ -8,6 +8,7 @@ import { isMarket } from "../utils/guards";
 import { Market } from "../types/market";
 import type { MarketClient, RawMarketItem } from "./marketClient";
 import type { MarketListData } from "./marketRepository";
+import { runMarketDebugInvariants, type MarketInvariantId } from "./debugInvariants";
 import {
   getMarketListData,
   getMarkets,
@@ -65,41 +66,10 @@ const makeFixtureMarket = (overrides: Partial<Market> = {}): Market => ({
 // Test-only invariant helpers; see docs/debug-gotchas.md and Commit 5 (debugInvariants.ts).
 // Errors use `invariant_id: human-readable message` so Commit 5/6 can split on the first `:`.
 
-/** Week 3 policy: duplicate propid in normalized data is invalid (see docs/debug-gotchas.md). */
-const findDuplicatePropIds = (markets: readonly Market[]): number[] => {
-  const seen = new Set<number>();
-  const duplicates: number[] = [];
-  for (const market of markets) {
-    if (seen.has(market.propid)) {
-      duplicates.push(market.propid);
-    } else {
-      seen.add(market.propid);
-    }
-  }
-  return duplicates;
-};
-
-const assertUniquePropIds = (markets: readonly Market[]): void => {
-  const duplicates = findDuplicatePropIds(markets);
-  if (duplicates.length > 0) {
-    throw new Error(
-      `duplicate_propid: normalized markets contain duplicate propid(s): ${[
-        ...new Set(duplicates),
-      ].join(", ")}`
-    );
-  }
-};
-
-const assertValidationTotalMatchesSnapshot = (
-  validationTotal: number,
-  snapshotRowCount: number
-): void => {
-  if (validationTotal !== snapshotRowCount) {
-    throw new Error(
-      `validation_total_mismatch: validation total ${validationTotal} !== snapshot row count ${snapshotRowCount}`
-    );
-  }
-};
+const invariantPass = (
+  report: ReturnType<typeof runMarketDebugInvariants>,
+  id: MarketInvariantId
+) => report.checks.find((check) => check.id === id)?.pass ?? false;
 
 const assertMarketListDataCategoryConsistency = (
   data: MarketListData
@@ -272,17 +242,27 @@ describe("marketRepository invariants", () => {
     const snapshot = rows;
     const validation = getValidationResults();
 
-    expect(() =>
-      assertValidationTotalMatchesSnapshot(validation.total, snapshot.length)
-    ).not.toThrow();
+    const report = runMarketDebugInvariants({
+      markets: getMarkets(),
+      seriesPropIds: [],
+      snapshotRowCount: snapshot.length,
+      marketValidationTotal: validation.total,
+    });
+
+    expect(invariantPass(report, "validation_total_matches_snapshot")).toBe(true);
     expect(validation.total).toBe(3);
     expect(validation.valid).toBe(2);
   });
 
   it("fails loudly when validation total does not match snapshot row count", () => {
-    expect(() => assertValidationTotalMatchesSnapshot(2, 3)).toThrow(
-      /validation_total_mismatch/
-    );
+    const report = runMarketDebugInvariants({
+      markets: [],
+      seriesPropIds: [],
+      snapshotRowCount: 3,
+      marketValidationTotal: 2,
+    });
+
+    expect(invariantPass(report, "validation_total_matches_snapshot")).toBe(false);
   });
 
   it("getMarkets returns only rows that satisfy isMarket", () => {
@@ -299,7 +279,15 @@ describe("marketRepository invariants", () => {
   it("bundled normalized markets have unique propid values", () => {
     const markets = getMarkets();
     expect(markets.length).toBeGreaterThan(0);
-    expect(() => assertUniquePropIds(markets)).not.toThrow();
+
+    const report = runMarketDebugInvariants({
+      markets,
+      seriesPropIds: [],
+      snapshotRowCount: getValidationResults().total,
+      marketValidationTotal: getValidationResults().total,
+    });
+
+    expect(invariantPass(report, "duplicate_propid")).toBe(true);
   });
 
   it("duplicate_propid fails loudly when normalized markets contain duplicate propids", () => {
@@ -317,6 +305,14 @@ describe("marketRepository invariants", () => {
     const markets = getMarkets();
 
     expect(markets).toHaveLength(2);
-    expect(() => assertUniquePropIds(markets)).toThrow(/duplicate_propid/);
+
+    const report = runMarketDebugInvariants({
+      markets,
+      seriesPropIds: [],
+      snapshotRowCount: rows.length,
+      marketValidationTotal: getValidationResults().total,
+    });
+
+    expect(invariantPass(report, "duplicate_propid")).toBe(false);
   });
 });

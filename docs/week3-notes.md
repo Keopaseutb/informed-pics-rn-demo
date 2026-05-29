@@ -79,6 +79,22 @@ npm test
 
 **Gate before Commit 5:** typecheck and test must stay green.
 
+## Commit 5 validation
+
+Recorded after `debugInvariants.ts` and `debugInvariants.test.ts`. Last verified: **2026-05-28**.
+
+```bash
+npm run typecheck
+npm test
+```
+
+- `npm run typecheck` — **pass** (2026-05-28).
+- `npm test` — **pass**; 14 suites, 105 tests, 0 snapshots (2026-05-28).
+
+**Debug guarantees (Commit 5):** `runMarketDebugInvariants()` centralizes validation total, duplicate `propid`, orphan market/series direction, and probability normalization; DebugParity consumes orphan counts from the report.
+
+**Gate before Commit 6:** typecheck and test must stay green.
+
 ## E2E scope (Week 3)
 
 - Simple E2E path in plan is **manual** verification only.
@@ -96,7 +112,7 @@ npm test
 | 2 — selector contracts | Done | `selectors.test.ts` — 6 contract tests |
 | 3 — repository invariants | Done | `marketRepository.invariants.test.ts` — 10 tests; `docs/debug-gotchas.md` |
 | 4 — OrderTicketSheet test | Done | `OrderTicketSheet.test.tsx` — 2 stake validation tests |
-| 5 — debugInvariants module | Pending | |
+| 5 — debugInvariants module | Done | `debugInvariants.ts` + 9 tests; DebugParity orphan counts |
 | 6 — DebugParity extensions | Pending | |
 | 7 — README + debug-gotchas | Pending | |
 | 8 — optional Week 4 pull-forward | Optional | |
