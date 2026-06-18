@@ -105,6 +105,9 @@ export const OrderTicketSheet = ({
             style={[styles.cta, !stakeValid && styles.ctaDisabled]}
             onPress={stakeValid ? onClose : undefined}
             accessibilityRole="button"
+            // Week 3: keeps stake validation accessible and testable.
+            accessibilityLabel="order-ticket-submit"
+            accessibilityState={{ disabled: !stakeValid }}
             disabled={!stakeValid}
           >
             <Text style={styles.ctaText}>Place order</Text>

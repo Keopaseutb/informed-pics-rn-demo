@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Platform,
@@ -10,12 +10,17 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColorScheme } from "react-native";
+import { DebugInvariantSummary } from "../components/DebugInvariantSummary";
+import { useFavorites } from "../hooks/useFavorites";
 import { colors, spacing, typography } from "../theme";
+import { runMarketDebugInvariants } from "../services/debugInvariants";
 import {
   getCategories,
   getMarkets,
   getValidationResults as getMarketValidation,
 } from "../services/marketRepository";
+import { getMarketDataFreshnessStore } from "../services/marketDataFreshnessStore";
+import { staticJsonMarketClient } from "../services/staticJsonMarketClient";
 import {
   getAllTimeSeries,
   getTimeSeriesForProp,
@@ -23,14 +28,55 @@ import {
 } from "../services/timeSeriesRepository";
 import { selectMarketHeader } from "../services/selectors";
 
+const BUNDLED_MARKET_CLIENT_LABEL = "bundled static (markets.json)";
+
 export const DebugParityScreen = () => {
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
+  const { favorites, isHydrated: favoritesHydrated } = useFavorites();
+  const [lastUpdatedAtIso, setLastUpdatedAtIso] = useState<string | null>(null);
+  const [freshnessLoaded, setFreshnessLoaded] = useState(false);
+  const isMountedRef = useRef(true);
+
+  const marketFreshnessStore = useMemo(() => getMarketDataFreshnessStore(), []);
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
   }, []);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const iso = await marketFreshnessStore.loadLastUpdatedAt();
+        if (!cancelled && isMountedRef.current) {
+          setLastUpdatedAtIso(iso);
+          setFreshnessLoaded(true);
+        }
+      } catch (err) {
+        if (__DEV__) {
+          console.warn("[debug-parity] Failed to load last refresh time.", err);
+        }
+        if (!cancelled && isMountedRef.current) {
+          setLastUpdatedAtIso(null);
+          setFreshnessLoaded(true);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [marketFreshnessStore]);
 
   const markets = getMarkets();
   const series = getAllTimeSeries();
@@ -53,13 +99,26 @@ export const DebugParityScreen = () => {
     });
   }, [markets]);
 
-  const orphanMarkets = parityRows.filter((row) => row.count === 0);
+  const debugReport = useMemo(() => {
+    const seriesPropIds = [...new Set(series.map((point) => point.propId))];
+    const snapshotRowCount =
+      staticJsonMarketClient.getSnapshotSync?.()?.length ??
+      marketValidation.total;
 
-  const orphanSeries = useMemo(() => {
-    const marketIds = new Set(markets.map((m) => m.propid));
-    const seriesIds = new Set(series.map((s) => s.propId));
-    return Array.from(seriesIds).filter((id) => !marketIds.has(id));
-  }, [markets, series]);
+    return runMarketDebugInvariants({
+      markets,
+      seriesPropIds,
+      snapshotRowCount,
+      marketValidationTotal: marketValidation.total,
+    });
+  }, [markets, series, marketValidation.total]);
+
+  const orphanMarkets = debugReport.orphanMarkets;
+  const orphanSeries = debugReport.orphanSeries;
+
+  const freshnessDisplay = !freshnessLoaded
+    ? "..."
+    : lastUpdatedAtIso ?? "none";
 
   const platformRows = [
     { label: "Platform", value: `${Platform.OS} ${Platform.Version}` },
@@ -105,10 +164,30 @@ export const DebugParityScreen = () => {
           Categories: {getCategories().length}
         </Text>
         <Text style={styles.rowText}>
-          Orphan markets: {orphanMarkets.length}
+          Orphan markets: {orphanMarkets}
         </Text>
         <Text style={styles.rowText}>
-          Orphan series: {orphanSeries.length}
+          Orphan series: {orphanSeries}
+        </Text>
+      </View>
+
+      <Text style={styles.sectionTitle}>Data invariants</Text>
+      <View style={styles.card}>
+        <DebugInvariantSummary checks={debugReport.checks} />
+      </View>
+
+      <Text style={styles.sectionTitle}>App observability</Text>
+      <View style={styles.card}>
+        <Text style={styles.rowText}>
+          Favorites: {favorites.ids.length}
+          {favoritesHydrated ? "" : " (hydrating)"}
+        </Text>
+        <Text style={styles.rowText}>
+          Last refresh (persisted): {freshnessDisplay}
+        </Text>
+        <Text style={styles.rowText}>
+          Market client: {BUNDLED_MARKET_CLIENT_LABEL}
+          {__DEV__ ? " [dev]" : ""}
         </Text>
       </View>
 
