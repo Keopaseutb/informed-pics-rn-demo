@@ -1,15 +1,15 @@
 # Debug and data invariants: gotchas for later development
 
-Week 3 treats **bundled static market data** as observable and testable. This doc captures policies that tests and `debugInvariants.ts` enforce.
+This demo treats **bundled static market data** as observable and testable. This doc captures policies that tests and `debugInvariants.ts` enforce.
 
 **Single source of truth:** stable invariant ids and check logic live in [`src/services/debugInvariants.ts`](../src/services/debugInvariants.ts) (`MarketInvariantId`, `runMarketDebugInvariants`). README and this file **link** here — do not duplicate full invariant tables in multiple places.
 
-## Duplicate `propid` policy (locked for Week 3)
+## Duplicate `propid` policy
 
 - After normalization, every row in `getMarkets()` must have a **unique** `propid`.
 - Duplicate `propid` values in normalized app data are **invalid** — favorites, detail routing, and persistence all assume stable unique keys.
 - Tolerating duplicates would require a separate identity model (out of scope for this demo).
-- `validateMarkets()` today only checks **shape** (`isMarket`); it does **not** dedupe or reject duplicate `propid` rows. Week 3 tests use `runMarketDebugInvariants()` / `duplicate_propid` (see `marketRepository.invariants.test.ts` and `debugInvariants.test.ts`).
+- `validateMarkets()` today only checks **shape** (`isMarket`); it does **not** dedupe or reject duplicate `propid` rows. Invariant tests use `runMarketDebugInvariants()` / `duplicate_propid` (see `marketRepository.invariants.test.ts` and `debugInvariants.test.ts`).
 - Commit 5 centralizes this as invariant id `duplicate_propid` in `runMarketDebugInvariants()`; DebugParity (Commit 6) renders that report.
 
 ## Validation total vs snapshot

@@ -1,5 +1,5 @@
 /**
- * Repository normalization and list-data invariants (Week 3 Commit 3).
+ * Repository normalization and list-data invariants.
  *
  * Uses injected fake MarketClient rows — never mutates bundled JSON imports.
  * Helpers here are test-local until Commit 5 promotes shared checks to debugInvariants.ts.
