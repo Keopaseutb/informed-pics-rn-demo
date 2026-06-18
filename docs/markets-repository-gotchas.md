@@ -1,6 +1,6 @@
 # Markets repository: gotchas for later development
 
-## Transitional contract (Week 2)
+## Transitional contract
 
 - The repository API is **still synchronous** (`getMarkets()`, `getMarketListData()`, etc.).
 - Injected `MarketClient` implementations must therefore supply **`getSnapshotSync()`** alongside `list()` until the repository gains an async load path.

@@ -24,7 +24,7 @@ It is aimed at reviewers evaluating React Native / Expo UI craft, state modeling
 - Live sportsbook or odds API integration
 - Authentication, accounts, backend services, or payments
 - Production wagering functionality
-- Betting advice, recommendations, or real-money wagering decisions
+- **Advice:** no betting advice, recommendations, or real-money wagering decisions
 - Automated device E2E (Detox/Maestro) — manual smoke paths only (see [`testing.md`](testing.md#manual-smoke-checklist))
 
 ## Why static bundled data

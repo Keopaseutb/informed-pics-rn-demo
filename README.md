@@ -45,6 +45,7 @@ Bundled data keeps the demo deterministic and reviewable: the focus is mobile UI
 - No live sportsbook or odds API
 - No auth, accounts, backend, or payments
 - No production wagering functionality
+- **Advice:** no betting advice, recommendations, or real-money wagering decisions
 
 ## What this demonstrates
 
@@ -79,7 +80,7 @@ Search, category filtering, and empty/no-results states are modeled as explicit 
 
 ### Market detail and order ticket
 
-*Earlier demo captures — Week 3 DebugParity screenshots below are current Expo Go captures.*
+*Earlier demo captures — current Expo Go captures are in the DebugParity section below.*
 
 | Market detail (legacy capture) | Order ticket validation (legacy capture) |
 | --- | --- |
@@ -125,7 +126,7 @@ npm run typecheck
 npm test
 ```
 
-Current validation: **16** test suites, **107** tests, **0** snapshots. *(No lint step is configured yet.)*
+Last recorded baseline: **16** test suites, **107** tests, **0** snapshots. *(No lint step is configured yet.)* See [`docs/testing.md`](docs/testing.md#validation-commands) for environment notes and test layers.
 
 ## Code map
 
@@ -221,27 +222,18 @@ See [`docs/markets-repository-gotchas.md`](docs/markets-repository-gotchas.md) f
 
 - **Data:** bundled static JSON (`markets.json`, `timeseries.json`) — deterministic, not live.
 - **Wagering:** order ticket validates stake input only; no bets are placed or settled.
+- **Advice:** no betting advice, recommendations, or real-money wagering decisions.
 - **Network:** no remote market feed, auth service, or payment integration in this demo.
 - **Debug:** DebugParity is read-only; it does not mutate app state or fix data inline.
 - **E2E:** automated device E2E is not included; see [`docs/testing.md`](docs/testing.md#manual-smoke-checklist).
 
 ## More documentation
 
-- [Product scope](docs/product-scope.md) — product boundaries, in-scope paths, and explicit limits
-- [Architecture overview](docs/architecture.md) — data flow, repositories, persistence, and DebugParity boundary
-- [Testing strategy](docs/testing.md) — validation commands, test layers, and manual checklists
+- [Product Scope](docs/product-scope.md)
+- [Architecture Overview](docs/architecture.md)
+- [Testing Strategy](docs/testing.md)
 
 ## Additional notes
-
-### Engineering highlights
-
-| Highlight | Why it matters |
-| --- | --- |
-| DebugParity diagnostics | Makes bundled data-health assumptions visible and testable |
-| Favorites provider + persistence | Keeps list/detail state consistent across navigation |
-| Explicit list states | Covers loading, empty, error, no-results, and ready paths |
-| fontScale-aware list layout | Avoids fixed-height assumptions with Large Text |
-| Order-ticket validation | Keeps CTA state and inline errors in sync |
 
 ### Accessibility
 
