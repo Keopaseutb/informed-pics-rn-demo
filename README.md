@@ -17,6 +17,7 @@ The project focuses on trust-sensitive mobile UI: searchable market lists, detai
 - [DebugParity and reliability checks](#debugparity-and-reliability-checks)
 - [Current feature set](#current-feature-set)
 - [Scope and limitations](#scope-and-limitations)
+- [More documentation](#more-documentation)
 - [Additional notes](#additional-notes)
 
 ## Current status
@@ -143,7 +144,7 @@ Current validation: **16** test suites, **107** tests, **0** snapshots. *(No lin
 
 The goal is to make bundled data and wiring diagnosable, not just “looks right in the simulator.”
 
-All invariant **logic** lives in pure TypeScript ([`debugInvariants.ts`](src/services/debugInvariants.ts)); [`DebugParityScreen`](src/screens/DebugParityScreen.tsx) is the React Native consumer. Policies: [`docs/debug-gotchas.md`](docs/debug-gotchas.md).
+All invariant **logic** lives in pure TypeScript ([`debugInvariants.ts`](src/services/debugInvariants.ts)); [`DebugParityScreen`](src/screens/DebugParityScreen.tsx) is the React Native consumer. Policies: [`docs/debug-gotchas.md`](docs/debug-gotchas.md). Full manual checklist: [`docs/testing.md`](docs/testing.md#debugparity-manual-checklist).
 
 **DebugParity is support/debug tooling, not end-user remediation UI** — read-only observability; no client swap, favorites mutation, or force-refresh controls on this screen.
 
@@ -170,11 +171,11 @@ The automated suites are small but deliberate; each one exists because it proves
 | Order ticket     | `src/components/OrderTicketSheet.test.tsx`                                                | Empty stake shows validation error and disabled submit; valid stake clears error and enables submit (order math stays in `order.test.ts`)                                                             |
 | Debug UI         | `src/screens/DebugParityScreen.test.tsx`, `src/components/DebugInvariantSummary.test.tsx` | Screen delegates to `runMarketDebugInvariants` and renders stable invariant **ids**; summary component shows id + pass/fail only (no summary prose)                                                   |
 
-Manual E2E: list → detail favorite sync; DebugParity counts consistent with the repository. Automated device E2E with Detox/Maestro is not included in this demo.
+Manual E2E: list → detail favorite sync; DebugParity counts consistent with the repository. Automated device E2E with Detox/Maestro is not included — see [`docs/testing.md`](docs/testing.md).
 
 ## Current feature set
 
-*For engineers who want more detail on product behavior and data boundaries.*
+*For engineers who want more detail on product behavior and data boundaries. See also [`docs/architecture.md`](docs/architecture.md).*
 
 ### Markets list
 
@@ -222,7 +223,13 @@ See [`docs/markets-repository-gotchas.md`](docs/markets-repository-gotchas.md) f
 - **Wagering:** order ticket validates stake input only; no bets are placed or settled.
 - **Network:** no remote market feed, auth service, or payment integration in this demo.
 - **Debug:** DebugParity is read-only; it does not mutate app state or fix data inline.
-- **E2E:** automated device E2E is not included; see [Additional notes](#additional-notes) for a short manual smoke list.
+- **E2E:** automated device E2E is not included; see [`docs/testing.md`](docs/testing.md#manual-smoke-checklist).
+
+## More documentation
+
+- [Product scope](docs/product-scope.md) — product boundaries, in-scope paths, and explicit limits
+- [Architecture overview](docs/architecture.md) — data flow, repositories, persistence, and DebugParity boundary
+- [Testing strategy](docs/testing.md) — validation commands, test layers, and manual checklists
 
 ## Additional notes
 
@@ -242,11 +249,11 @@ See [`docs/markets-repository-gotchas.md`](docs/markets-repository-gotchas.md) f
 
 ### Manual smoke checklist
 
+Short version — full checklist in [`docs/testing.md`](docs/testing.md#manual-smoke-checklist).
+
 - **Automated:** `npm run typecheck` and `npm test` pass; DebugParity invariant rows render without crashing.
 - **Favorites:** list ↔ detail star stays in sync; persists across restart.
 - **Markets list:** search, category chips, no-results, and pull-to-refresh preserve query/category/favorites.
-
-A fuller manual checklist will move to `docs/testing.md` in the next docs pass.
 
 ### Additional screenshots
 
@@ -264,7 +271,3 @@ A fuller manual checklist will move to `docs/testing.md` in the next docs pass.
 - **Project incompatible with this version of Expo Go** → SDK mismatch (align SDK or downgrade via `expo install`).
 - **Worklets mismatch** → Reanimated mismatch (fix with `npx expo install react-native-reanimated`).
 - Metro/Babel issue around Reanimated: try removing the explicit `react-native-reanimated/plugin` entry and rely on Expo's preset.
-
-### Implementation history
-
-Sprint notes: [`docs/week3-notes.md`](docs/week3-notes.md) *(implementation history; not required reading)*.

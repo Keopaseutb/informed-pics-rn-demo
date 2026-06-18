@@ -1,3 +1,9 @@
+# Week 3 Notes Archive
+
+This file is retained as implementation history. For the current public project overview, see the [README](../README.md) and [`docs/product-scope.md`](../product-scope.md), [`docs/architecture.md`](../architecture.md), [`docs/testing.md`](../testing.md).
+
+---
+
 # Week 3 — Reliability, Testing, Debug
 
 Notes for the Week 3 branch (`week3-Reliability-Testing-Debug`). Canonical before/after narrative for Week 4 packaging.
@@ -127,7 +133,7 @@ npm test
 
 ### README maintenance (Week 3 → Week 4)
 
-- **`docs/week3-notes.md` is canonical** for commit narrative, gates, and end state. The README Week 3 section is a reviewer-facing index, not a second source of truth.
+- **`docs/archive/week3-notes.md`** retains commit-by-commit narrative. Public overview lives in README and `docs/product-scope.md` / `docs/architecture.md` / `docs/testing.md`.
 - **“What the automated tests prove” table:** informational only. When test files are renamed, split, or moved, update that README table in the same change (same discipline as renaming `MarketInvariantId` — see `debug-gotchas.md`).
 - **Architecture boundary stays reviewer-facing:** keep the “pure TS invariants (`debugInvariants.ts`) vs RN consumer (`DebugParityScreen`)” callout in README even if other detail moves into docs — it’s part of the proof framing.
 - **Week 4 packaging:** prefer shortening or linking the top-level README rather than expanding Week 3 prose inline; pull detail from this file instead.
